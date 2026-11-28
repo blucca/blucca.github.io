@@ -100,12 +100,13 @@ const DeskRecall=(()=>{
     nativeIndexedThreads=Number.isFinite(value?.indexed_threads)?value.indexed_threads:null;
   }
   function scanButtons(){
-    const active=scanJob?.status==='running',blocked=scanBusy || scanReading || !scanReady || active;
+    const active=scanJob?.status==='running',cancelling=active && scanJob?.cancellation_pending===true;
+    const blocked=scanBusy || scanReading || !scanReady || active;
     el('recall-index').disabled=blocked;
     el('recall-index').textContent=scanJob && scanJob.status!=='idle'?'Refresh recent history':'Index existing Codex history';
     el('recall-index-older').hidden=!(scanReady && !scanIssue && scanJob?.older_available);
     el('recall-index-older').disabled=blocked;
-    el('recall-index-cancel').hidden=!active;el('recall-index-cancel').disabled=scanBusy;
+    el('recall-index-cancel').hidden=!active;el('recall-index-cancel').disabled=scanBusy || cancelling;
     el('recall-index-retry').hidden=!(scanIssue || (!active && (scanJob?.resumable || scanJob?.retryable_failures>0)));
     el('recall-index-retry').textContent=scanIssue?'Retry':scanJob?.resumable?'Continue indexing':'Retry unread histories';
     el('recall-index-retry').disabled=scanBusy || scanReading || (active && !scanIssue);
@@ -117,7 +118,7 @@ const DeskRecall=(()=>{
     scanJob=job;
     if(scanRefresh){if(job.status==='completed')scanRefresh.completed=true;else if(['cancelled','failed','paused'].includes(job.status))scanRefresh=null;}
     const mode=job.mode==='older'?'older history':job.mode==='retry'?'unread history':'recent history';
-    const label={idle:'History has not been indexed.',running:'Indexing '+mode+'…',completed:mode[0].toUpperCase()+mode.slice(1)+' scan completed.',cancelled:'Indexing cancelled. Cached items and the unread page are kept.',paused:'Indexing paused after Desk stopped. Choose Continue indexing.',failed:'History indexing failed. Choose Retry.'}[job.status] || 'History indexing status unavailable.';
+    const label={idle:'History has not been indexed.',running:job.cancellation_pending?'Cancelling after the current native read…':'Indexing '+mode+'…',completed:mode[0].toUpperCase()+mode.slice(1)+' scan completed.',cancelled:'Indexing cancelled. Cached items and the unread page are kept.',paused:'Indexing paused after Desk stopped. Choose Continue indexing.',failed:'History indexing failed. Choose Retry.'}[job.status] || 'History indexing status unavailable.';
     const counts=[['seen','seen'],['indexed','indexed'],['skipped','unchanged'],['failed','failed']]
       .filter(([key])=>Number.isFinite(job[key])).map(([key,text])=>job[key]+' '+text).join(' · ');
     el('recall-index-status').textContent=[label,job.status==='idle'?'':counts,

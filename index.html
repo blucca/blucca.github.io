@@ -4,12 +4,12 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
   <title>Blucca — Codex Desk</title>
-  <meta name="description" content="Find an earlier Codex investigation before repeating it. Read the exact task’s response and supplied evidence, then decide which check to change or skip.">
+  <meta name="description" content="Find an earlier Codex investigation before repeating it. Read the exact task’s response and supplied evidence, then choose the next check from that evidence.">
   <meta property="og:title" content="Blucca — Codex Desk">
   <meta property="og:description" content="Search your local Codex history, read an earlier task’s answer and supplied results, and choose today’s check. Continuing is optional.">
   <meta property="og:type" content="website"><meta property="og:url" content="https://blucca.github.io/">
-  <meta property="og:image" content="https://blucca.github.io/assets/codex-desk/workflow.png">
-  <meta property="og:image:alt" content="Optional continuation example: reopened checkout conversation with test results and a saved next-task draft.">
+  <meta property="og:image" content="https://blucca.github.io/assets/codex-desk/first-task-poster.png">
+  <meta property="og:image:alt" content="Synthetic retry-policy sample: the exact task response and today’s error-class/root-cause next check.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://blucca.github.io/"><link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preload" href="assets/studio/fonts/bricolage-grotesque-latin.woff" as="font" type="font/woff" crossorigin>
@@ -27,7 +27,7 @@
       <p class="hero-eyebrow">Codex Desk / Local workbench</p>
       <h1 id="hero-title">Find an old answer.<br>Choose today’s check.</h1>
       <p class="hero-intro">Read that task’s evidence before repeating the investigation.</p>
-      <p class="hero-detail">Search a remembered phrase in your own Codex history, read the exact task’s response and supplied command or tool results, then decide which check to change or skip today. Free, open source, and local—with your existing Codex sign-in and settings.</p>
+      <p class="hero-detail">Search a remembered phrase in your own Codex history, read the exact task’s response and supplied command or tool results, then choose the next check from what that task established. Free, open source, and local—with your existing Codex sign-in and settings.</p>
       <div class="hero-actions"><a class="button" href="codex-desk/demo/">Try the sample — no install</a><a class="text-link" href="https://github.com/blucca/codex-desk#install-the-preview">Install for your own work</a><a class="text-link" href="guides/find-old-codex-answer/">Find an old answer</a></div>
     </div>
     <div class="trial-stage">
@@ -36,7 +36,7 @@
         <ol>
           <li><strong>Find the remembered decision</strong><span>Choose Find a decision in past work, index your recent history, and search.</span></li>
           <li><strong>Read that task’s own evidence</strong><span>Open the original, then read its response and supplied results.</span></li>
-          <li><strong>Choose today’s check</strong><span>Change, skip or keep a check. Continue the thread only when you need to.</span></li>
+          <li><strong>Choose the next check</strong><span>Compare the answer with its supplied result. Keep the checks that need fresh evidence.</span></li>
         </ol>
         <a class="text-link" href="guides/switch-codex-api-provider/">Changing API provider? Review the handoff.</a>
       </aside>
@@ -44,17 +44,18 @@
     </div>
   </section>
 
-  <figure class="page-width" style="margin-top:20px;margin-bottom:40px"><img src="assets/codex-desk/workflow.png" alt="Example Codex Desk project: review checkout test results and prepare the next task" style="display:block;width:100%;max-width:1100px;border:1px solid #344356;border-radius:12px" loading="lazy"><figcaption style="margin-top:12px;color:#819196">Optional continuation example: previous results and an unsent next-task draft.</figcaption></figure>
+  <figure class="page-width" style="margin-top:20px;margin-bottom:40px"><img src="assets/codex-desk/first-task.gif" width="1100" height="832" alt="Synthetic checkout retry-policy walkthrough: find retry budget, read the exact answer, compare two injected-status results, and choose the next investigation check" style="display:block;width:100%;height:auto;max-width:1100px;border:1px solid #344356;border-radius:12px" loading="lazy"><figcaption style="margin-top:12px;color:#819196">Synthetic checkout case: 503→200 used two simulated attempts; 400→200 stopped after one. Next, identify the actual error status/code and class mapping before changing the cap; keep the fresh-network/root-cause check.</figcaption></figure>
 
   <section class="trial-path page-width" id="first-task" aria-labelledby="trial-path-title">
-    <h2 id="trial-path-title">One earlier investigation. One useful decision today.</h2><p>Try <a class="text-link" href="codex-desk/demo/">the synthetic browser sample</a> first: search <code>retry budget</code>, read the checkout task’s response, then inspect its own <code>printf sample-checkout</code> command and reported result. Sample conversations and preparation stay in this browser; install Desk for your own Codex history.</p>
+    <h2 id="trial-path-title">One earlier investigation. A concrete next step.</h2><p>Try <a class="text-link" href="codex-desk/demo/">the synthetic browser sample</a>: a checkout failure has returned and a third simulated attempt is being considered. You remember <code>retry budget</code>, not the conversation title. Find the task’s response and compare its Python probe: 503→200 used two simulated attempts; 400→200 stopped after one. Before changing the cap, identify today’s actual error status/code and class mapping; keep the fresh-network/root-cause check. Sample conversations and preparation stay in this browser; install Desk for your own Codex history.</p>
     <div class="trial-checks">
       <article><h3>01 / Install &amp; launch</h3><p>Use your existing Codex installation and sign-in. Follow the <a class="text-link" href="https://github.com/blucca/codex-desk#install-the-preview">one-command uvx launcher or Python instructions</a>, including the Desktop bundled-reader option when needed. The wheel installs without Git. Desk opens a local browser workbench.</p></article>
       <article><h3>02 / Find the earlier decision</h3><p>Choose <strong>Find a decision in past work → Index existing Codex history</strong>, enter a remembered phrase and choose <strong>Search</strong>. <strong>Read original conversation</strong> opens the exact result, even if its project folder is gone. Know the title or ID? Use <strong>Browse all conversations</strong>. <a class="text-link" href="guides/find-old-codex-answer/">Follow the first-task steps</a>.</p></article>
-      <article><h3>03 / Read that task’s evidence</h3><p>From the matching response or tool item, choose <strong>Read containing task → Read this task’s evidence</strong>. Read that task’s response and any relevant supplied command or tool result. Decide which check to change or skip today; keep a check when its needed result is missing.</p></article>
+      <article><h3>03 / Compare answer and result</h3><p>From the matching response or tool item, choose <strong>Read containing task → Read this task response</strong>, then <strong>Read this task’s evidence → Read full original item</strong>. Compare the answer with its supplied result and choose the next check. Keep a check when its needed result is missing.</p></article>
       <article><h3>04 / Return when needed</h3><p>The original read can finish this task; continuing is optional. Closing the browser leaves Desk running. Reopen its printed complete URL, or after <strong>Ctrl+C</strong> relaunch with the same Codex home/state settings and open the newly printed complete URL. Find the original again when you need it.</p></article>
     </div>
-    <blockquote class="desk-task"><p>What did we decide in this earlier investigation, what did that task’s own response or supplied result establish, and which check should I change, skip or keep today?</p><footer>A question to answer from your original work. You can finish without sending a new task.</footer></blockquote>
+    <blockquote class="desk-task"><p>The earlier stub capped total simulated attempts at two: 503→200 retried once; 400 stopped after one simulated attempt. First identify today’s actual error status/code and class mapping; keep the fresh-network/root-cause check.</p><footer>A next-step note from the synthetic sample. Keep the original observation alongside it with Copy excerpt with source. Continuing is optional.</footer></blockquote>
+    <p class="desk-scope">Already know the native thread? <code>codex resume &lt;SESSION_ID&gt;</code> → <strong>F3</strong> → <code>retry budget</code> reaches the same response and detailed command output and supports the same next-step decision. The browser sample starts with only a remembered phrase and selects a source across explicitly indexed histories. <a class="text-link" href="https://github.com/blucca/codex-desk/blob/main/docs/choose-history-workflow.md#find-evidence-in-a-known-conversation-without-desk">Native Find steps</a>.</p>
     <p class="desk-scope">Expected investigation missing? The <a class="text-link" href="https://github.com/blucca/codex-desk/blob/main/docs/find-past-answer.md#if-your-expected-investigation-is-missing">first-task guide</a> covers archived work, older history and another Codex home. Original reading does not require the saved project folder; resuming work does.</p>
     <div class="desk-handoff" id="provider-handoff"><h3>Old provider unavailable?</h3><p>Choose <strong>Continue with another provider</strong> in an open session, or <strong>Review handoff</strong> from saved history. Review the visible messages, command/file/MCP evidence and next goal, then select your target profile. This starts a distinct native thread; the original conversation stays intact. A same-thread resume instead uses your current selected settings.</p></div>
     <p class="desk-help"><strong>Stuck at any step?</strong> <a class="text-link" href="https://github.com/blucca/codex-desk/issues/new?template=task-help.yml">Get help with one investigation</a>. Tell us the earlier decision you need, the step reached, and the first blocker or which check the original changed.</p>
