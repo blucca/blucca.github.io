@@ -21,6 +21,7 @@
   }
   function normalize(text) {
     if(typeof text!=='string')throw new TypeError('Find text must be a string');
+    text=text.replace(/\r\n/g,'\n');
     if(ascii.test(text))return text.toLowerCase();
     return folded(text.normalize('NFKC')).normalize('NFKC');
   }
@@ -54,8 +55,14 @@
     for(const match of text.matchAll(runs)) {
       const run=match[0],base=match.index;
       if(ascii.test(run)) {
-        if(run.length>1)yield unit(run.slice(0,-1),base,run.slice(0,-1).toLowerCase(),true);
-        if(run.length)yield unit(run.slice(-1),base+run.length-1,run.slice(-1).toLowerCase(),true);
+        let start=0;
+        for(let at=run.indexOf('\r\n');at>=0;at=run.indexOf('\r\n',start)) {
+          if(at>start)yield unit(run.slice(start,at),base+start,run.slice(start,at).toLowerCase(),true);
+          yield unit('\r\n',base+at,'\n');start=at+2;
+        }
+        const rest=run.slice(start);
+        if(rest.length>1)yield unit(rest.slice(0,-1),base+start,rest.slice(0,-1).toLowerCase(),true);
+        if(rest.length)yield unit(rest.slice(-1),base+run.length-1,rest.slice(-1).toLowerCase(),true);
         continue;
       }
       for(let start=0;start<run.length;) {
