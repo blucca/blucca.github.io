@@ -360,7 +360,7 @@
     document.getElementById('preview-start').onclick=()=>{
       const home=document.getElementById('welcome');
       document.getElementById(home.hidden?'search-saved-content':'home-content').click();
-      const input=document.getElementById('recall-query');input.value='retry budget';input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();
+      const input=document.getElementById('recall-query');input.value='case=400_then_200';input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();
     };
     document.getElementById('preview-supply-original').onclick=originalFixture.append;
     document.getElementById('preview-header-prepare').onclick=headerFixture.prepare;
