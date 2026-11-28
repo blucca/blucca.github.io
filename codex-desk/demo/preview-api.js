@@ -287,7 +287,7 @@
       if(original.turns.some(t=>t.id===originalFixture.turnId))return false;
       original.turns.push({id:originalFixture.turnId,status:'completed',items:[
         {id:originalFixture.itemId,type:'userMessage',content:[{type:'text',text:'FIRST NEW SAMPLE ORIGINAL ITEM — inspect the supplied retry transport evidence.'}]},
-        {id:'sample-child-supplied-command',type:'commandExecution',command:'printf sample-supplied-transport',status:'completed',exitCode:0,aggregatedOutput:'New sample native transport evidence — café🙂 项目.'},
+        {id:'sample-child-supplied-command',type:'commandExecution',command:"printf 'New sample %s evidence — %s.' 'native transport' 'café🙂 项目'",status:'completed',exitCode:0,aggregatedOutput:'New sample native transport evidence — café🙂 项目.'},
         {id:'sample-child-supplied-answer',type:'agentMessage',phase:'final_answer',text:'The first added task retains its exact transport observation.'}]});
       original.turns.push({id:'sample-child-later-turn',status:'completed',items:[
         {id:'sample-child-later-question',type:'userMessage',content:[{type:'text',text:'Summarize the later sample task separately.'}]},
@@ -351,7 +351,7 @@
     if(this.prepared)return false;
     const a=thread(this.source),c=thread(this.other);c.cwd=a.cwd;
     a.turns.push({id:'sample-discovery-dominant-turn',status:'completed',items:Array.from({length:65},(_,n)=>({id:'sample-discovery-'+n,type:'agentMessage',phase:'final_answer',text:this.query+' retained answer '+n}))});
-    c.turns.push({id:'sample-discovery-distinct-turn',status:'completed',items:[{id:'sample-discovery-distinct-command',type:'commandExecution',command:'printf sample-discovery',status:'completed',exitCode:0,
+    c.turns.push({id:'sample-discovery-distinct-turn',status:'completed',items:[{id:'sample-discovery-distinct-command',type:'commandExecution',command:"printf 'Distinct source result %s %s — same item repeated %s %s' 'Retry discovery' 'Café 项目 😀' 'Retry discovery' 'Café 项目 😀'",status:'completed',exitCode:0,
       aggregatedOutput:'Distinct source result '+this.query+' — same item repeated '+this.query}]});
     this.prepared=true;const button=document.getElementById('preview-group-prepare');if(button)button.disabled=true;notice('Sample conversation search prepared. Index explicitly, then search '+this.query+'.');return true;
   }};
