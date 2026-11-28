@@ -17,6 +17,7 @@
   let findMatches=null;
   const FIND_MATCH_PAGE=20;
   let readingHome=null,readingStorage=null,readingRestoreEpoch=0,readingIntentEpoch=0,readingUnavailable=false,readingCharacterNotice=null;
+  let readingEntry=null;
   let originalFrontier=null,frontierStorage=null;
 
   let nativeIdCopy=null;
@@ -98,7 +99,8 @@
     return readingStorage;
   }
   function explicitReadingTarget() {
-    return !!(requested?.turn_id || requested?.item_id || requested?.match_text || options?.taskResponse || options?.savedReference);
+    // Internal task navigation changes requested, not this visit's entry intent.
+    return readingEntry?.explicit===true;
   }
   function commandOutputStart(item) {
     if(item?.type!=='commandExecution' || typeof item.aggregatedOutput!=='string')return null;
@@ -193,7 +195,7 @@
       if(current(ticket) && readingEpoch===readingRestoreEpoch && findEpoch===findVersion)restoreView(view,ticket);});
   }
   function invalidate() {
-    saveOriginalReading();readingHome=null;readingUnavailable=false;readingCharacterNotice=null;++readingRestoreEpoch;resetOriginalFrontier();
+    saveOriginalReading();readingEntry=null;readingHome=null;readingUnavailable=false;readingCharacterNotice=null;++readingRestoreEpoch;resetOriginalFrontier();
     ++version;++refreshVersion;refreshing=false;const callback=options?.onReturn;
     options=null;source=null;requested=null;rows=[];loading=false;targetIndex=-1;unavailableThread=null;taskReview=null;taskControls();resetNativeIdCopy();
     el('response').hidden=true;el('response').textContent='';el('original').hidden=true;el('saved-evidence').hidden=true;el('saved-evidence-quote').textContent='';
@@ -1039,6 +1041,7 @@ Text characters ${hit.start+1}–${hit.end}`,'history-reader-identity'));
     ++version;++refreshVersion;refreshing=false;loading=false;source=null;rows=[];targetIndex=-1;taskReview=null;taskControls();refreshControls();resetNativeIdCopy();
     resetFind();
     requested={...result};options=callbacks;unavailableThread=null;el('response').hidden=true;el('response').textContent='';el('original').hidden=true;el('saved-evidence').hidden=true;el('saved-evidence-quote').textContent='';
+    readingEntry=Object.freeze({explicit:!!(result.turn_id || result.item_id || result.match_text || callbacks.taskResponse || callbacks.savedReference)});
     if(callbacks.savedReference){
       const saved=callbacks.savedReference,resolution=callbacks.resolution;
       if(savedResultProjection(saved) && requested.turn_id===saved.turn_id && requested.item_id===saved.item_id)requested.saved_output_target=true;
