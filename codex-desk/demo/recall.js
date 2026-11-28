@@ -247,7 +247,7 @@ const DeskRecall=(()=>{
       summary:el('recall-summary').textContent,scroll:el('recall').scrollTop,resultsScroll:el('recall-results').scrollTop,
       group:result.group_id,kind:result.group_kind,selected:options.selected(),generation:options.generation()};
     sourceScope={kind:result.group_kind,id:result.group_id,name:result.session_name || result.title || result.name || result.group_id};
-    sourceControls();invalidate();await search();
+    sourceControls();invalidate();await search(null,true);
   }
   function returnGroups(){
     if(!sourceScope || resultOpening)return;
@@ -361,7 +361,7 @@ const DeskRecall=(()=>{
           (returnedOffset+rows.length<total?' Choose Next matches to see more.':'')
         : returnedOffset>0?'No matching items on this page. Choose Previous matches or Search to refresh.':'No saved content matches this query in the selected scope.';
       coverage(data.coverage);
-      if(keepPage && revealPage && rows.length){
+      if(revealPage && rows.length){
         const first=el('recall-results').firstElementChild;
         first.querySelector('.recall-read, .recall-open, .recall-group')?.focus({preventScroll:true});
         first.scrollIntoView({block:'start',behavior:'instant'});

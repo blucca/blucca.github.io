@@ -4,12 +4,12 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
   <title>Blucca — Codex Desk</title>
-  <meta name="description" content="Find and resume your saved Codex project conversation, run its next task, and return to the same native thread.">
+  <meta name="description" content="Find an earlier Codex investigation before repeating it. Read the exact task’s response and supplied evidence, then decide which check to change or skip.">
   <meta property="og:title" content="Blucca — Codex Desk">
-  <meta property="og:description" content="Continue your Codex CLI work in the browser. See recent conversations, review results, and prepare the next task.">
+  <meta property="og:description" content="Search your local Codex history, read an earlier task’s answer and supplied results, and choose today’s check. Continuing is optional.">
   <meta property="og:type" content="website"><meta property="og:url" content="https://blucca.github.io/">
   <meta property="og:image" content="https://blucca.github.io/assets/codex-desk/workflow.png">
-  <meta property="og:image:alt" content="Codex Desk example: reopened checkout conversation with test results and a saved next-task draft.">
+  <meta property="og:image:alt" content="Optional continuation example: reopened checkout conversation with test results and a saved next-task draft.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://blucca.github.io/"><link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preload" href="assets/studio/fonts/bricolage-grotesque-latin.woff" as="font" type="font/woff" crossorigin>
@@ -25,47 +25,47 @@
   <section class="hero page-width" id="focus" aria-labelledby="hero-title">
     <div class="hero-copy">
       <p class="hero-eyebrow">Codex Desk / Local workbench</p>
-      <h1 id="hero-title">Find an old answer.<br>Pick up the task.</h1>
-      <p class="hero-intro">Read the original decision. Keep your next step ready.</p>
-      <p class="hero-detail">Find a remembered phrase in your Codex history, read its original context, then save the next task and return to the same conversation. Free, open source, and local—with your existing Codex sign-in and settings.</p>
+      <h1 id="hero-title">Find an old answer.<br>Choose today’s check.</h1>
+      <p class="hero-intro">Read that task’s evidence before repeating the investigation.</p>
+      <p class="hero-detail">Search a remembered phrase in your own Codex history, read the exact task’s response and supplied command or tool results, then decide which check to change or skip today. Free, open source, and local—with your existing Codex sign-in and settings.</p>
       <div class="hero-actions"><a class="button" href="codex-desk/demo/">Try the sample — no install</a><a class="text-link" href="https://github.com/blucca/codex-desk#install-the-preview">Install for your own work</a><a class="text-link" href="guides/find-old-codex-answer/">Find an old answer</a></div>
     </div>
     <div class="trial-stage">
       <aside class="desk-stage" aria-labelledby="desk-stage-title">
-        <h2 id="desk-stage-title">Same project. Real history.</h2>
+        <h2 id="desk-stage-title">Old investigation. Today’s decision.</h2>
         <ol>
-          <li><strong>Find your conversation</strong><span>Recent CLI conversations appear as soon as Desk opens.</span></li>
-          <li><strong>Complete one next task</strong><span>Read the previous result, run a small verification, inspect the outcome.</span></li>
-          <li><strong>Return to the same thread</strong><span>Reopen the named session when you come back.</span></li>
+          <li><strong>Find the remembered decision</strong><span>Choose Find a decision in past work, index your recent history, and search.</span></li>
+          <li><strong>Read that task’s own evidence</strong><span>Open the original, then read its response and supplied results.</span></li>
+          <li><strong>Choose today’s check</strong><span>Change, skip or keep a check. Continue the thread only when you need to.</span></li>
         </ol>
         <a class="text-link" href="guides/switch-codex-api-provider/">Changing API provider? Review the handoff.</a>
       </aside>
-      <p>Free open source · Python 3.11+ &amp; installed Codex CLI<br>Native integration exercised with CLI 0.171.0 on Linux</p>
+      <p>Free open source · Python 3.11+ &amp; installed native Codex<br>Native integration exercised with CLI 0.171.0 on Linux</p>
     </div>
   </section>
 
-  <figure class="page-width" style="margin-top:20px;margin-bottom:40px"><img src="assets/codex-desk/workflow.png" alt="Example Codex Desk project: review checkout test results and prepare the next task" style="display:block;width:100%;max-width:1100px;border:1px solid #344356;border-radius:12px" loading="lazy"><figcaption style="margin-top:12px;color:#819196">Example project: the last result and an unsent next-task draft.</figcaption></figure>
+  <figure class="page-width" style="margin-top:20px;margin-bottom:40px"><img src="assets/codex-desk/workflow.png" alt="Example Codex Desk project: review checkout test results and prepare the next task" style="display:block;width:100%;max-width:1100px;border:1px solid #344356;border-radius:12px" loading="lazy"><figcaption style="margin-top:12px;color:#819196">Optional continuation example: previous results and an unsent next-task draft.</figcaption></figure>
 
   <section class="trial-path page-width" id="first-task" aria-labelledby="trial-path-title">
-    <h2 id="trial-path-title">One task in your own project. Then come back.</h2><p>Try <a class="text-link" href="codex-desk/demo/">the interactive sample</a> first: find the retry decision, read the original answer, save preparation and reload. The sample uses browser storage; the installed workbench uses your own Codex history.</p>
+    <h2 id="trial-path-title">One earlier investigation. One useful decision today.</h2><p>Try <a class="text-link" href="codex-desk/demo/">the synthetic browser sample</a> first: search <code>retry budget</code>, read the checkout task’s response, then inspect its own <code>printf sample-checkout</code> command and reported result. Sample conversations and preparation stay in this browser; install Desk for your own Codex history.</p>
     <div class="trial-checks">
-      <article><h3>01 / Install &amp; launch</h3><p>Use your existing Codex CLI and sign-in. Follow the <a class="text-link" href="https://github.com/blucca/codex-desk#install-the-preview">one-command uvx launcher or Python instructions</a>; the wheel installs without Git. Desk opens a local browser workbench.</p></article>
-      <article><h3>02 / Find your session</h3><p>Your recent work appears on the first screen. Choose <strong>Resume conversation</strong> beside the project you want. Read its prior messages and tool results before sending a task. Remember a phrase instead of a title? <a class="text-link" href="guides/find-old-codex-answer/">Find the old answer and read its original context</a>, even after its project folder is gone. Use <strong>Browse all conversations</strong> for older titles.</p></article>
-      <article><h3>03 / Run one next task</h3><p>Try the verification prompt below. Approve the native command if asked, then inspect the exact output and pass/failure result. For new work, explicitly choose <strong>Start new conversation</strong>.</p></article>
-      <article><h3>04 / Return tomorrow</h3><p>Close the browser and reopen the printed local URL while Desk’s terminal is running. Choose the same named session. <strong>Ctrl+C</strong> stops Desk and its running tasks; relaunch with the same environment and Codex home/state settings next time.</p></article>
+      <article><h3>01 / Install &amp; launch</h3><p>Use your existing Codex installation and sign-in. Follow the <a class="text-link" href="https://github.com/blucca/codex-desk#install-the-preview">one-command uvx launcher or Python instructions</a>, including the Desktop bundled-reader option when needed. The wheel installs without Git. Desk opens a local browser workbench.</p></article>
+      <article><h3>02 / Find the earlier decision</h3><p>Choose <strong>Find a decision in past work → Index existing Codex history</strong>, enter a remembered phrase and choose <strong>Search</strong>. <strong>Read original conversation</strong> opens the exact result, even if its project folder is gone. Know the title or ID? Use <strong>Browse all conversations</strong>. <a class="text-link" href="guides/find-old-codex-answer/">Follow the first-task steps</a>.</p></article>
+      <article><h3>03 / Read that task’s evidence</h3><p>From the matching response or tool item, choose <strong>Read containing task → Read this task’s evidence</strong>. Read that task’s response and any relevant supplied command or tool result. Decide which check to change or skip today; keep a check when its needed result is missing.</p></article>
+      <article><h3>04 / Return when needed</h3><p>The original read can finish this task; continuing is optional. Closing the browser leaves Desk running. Reopen its printed complete URL, or after <strong>Ctrl+C</strong> relaunch with the same Codex home/state settings and open the newly printed complete URL. Find the original again when you need it.</p></article>
     </div>
-    <blockquote class="desk-task"><p>Find this project's verification command, run it, and report the exact pass/failure result. Do not edit files.</p><footer>A small first task to paste into your own project conversation.</footer></blockquote>
-    <p class="desk-scope">Missing a conversation? Project results use its exact saved working directory; try the subfolder where it started, or <strong>Browse existing Codex sessions</strong> in the sidebar. Title search matches native extracted titles.</p>
+    <blockquote class="desk-task"><p>What did we decide in this earlier investigation, what did that task’s own response or supplied result establish, and which check should I change, skip or keep today?</p><footer>A question to answer from your original work. You can finish without sending a new task.</footer></blockquote>
+    <p class="desk-scope">Expected investigation missing? The <a class="text-link" href="https://github.com/blucca/codex-desk/blob/main/docs/find-past-answer.md#if-your-expected-investigation-is-missing">first-task guide</a> covers archived work, older history and another Codex home. Original reading does not require the saved project folder; resuming work does.</p>
     <div class="desk-handoff" id="provider-handoff"><h3>Old provider unavailable?</h3><p>Choose <strong>Continue with another provider</strong> in an open session, or <strong>Review handoff</strong> from saved history. Review the visible messages, command/file/MCP evidence and next goal, then select your target profile. This starts a distinct native thread; the original conversation stays intact. A same-thread resume instead uses your current selected settings.</p></div>
-    <p class="desk-help"><strong>Stuck at any step?</strong> <a class="text-link" href="https://github.com/blucca/codex-desk/issues/new?template=task-help.yml">Get help with one project task</a>. Bring your operating system, CLI version, task and step reached; a short, redacted error excerpt is enough.</p>
-    <p class="trial-links"><a class="text-link" href="guides/resume-codex-conversation/">Find &amp; resume a saved conversation</a><a class="text-link" href="https://github.com/blucca/codex-desk/blob/main/docs/task-walkthrough.md">90-second illustrated task walkthrough</a><a class="text-link" lang="zh-CN" href="https://github.com/blucca/codex-desk/blob/main/docs/first-project.zh-CN.md">中文项目上手</a><a class="text-link" href="guides/codex-provider-trial/">Optional terminal-only provider setup &amp; receipts</a></p>
+    <p class="desk-help"><strong>Stuck at any step?</strong> <a class="text-link" href="https://github.com/blucca/codex-desk/issues/new?template=task-help.yml">Get help with one investigation</a>. Tell us the earlier decision you need, the step reached, and the first blocker or which check the original changed.</p>
+    <p class="trial-links"><a class="text-link" href="guides/resume-codex-conversation/">Optional: resume a saved conversation</a><a class="text-link" href="https://github.com/blucca/codex-desk/blob/main/docs/task-walkthrough.md">Optional: task-and-return walkthrough</a><a class="text-link" lang="zh-CN" href="https://github.com/blucca/codex-desk/blob/main/docs/first-project.zh-CN.md">中文项目上手</a><a class="text-link" href="guides/codex-provider-trial/">Optional terminal-only provider setup &amp; receipts</a></p>
   </section>
 
 
   <section class="work-section page-width" id="work" aria-labelledby="work-title">
     <div class="section-heading"><h2 id="work-title">A few useful things.</h2><a class="text-link" href="archive/">All work in the archive</a></div>
     <div class="selected-work">
-      <article class="featured-tool" id="codex-desk"><h3><a href="https://github.com/blucca/codex-desk">Codex Desk</a></h3><p>A local daily workbench for your installed Codex. Run your own project task, return to the same conversation, or use a reviewed tool-evidence handoff to continue with another provider.</p><p>Free open source · Native app-server · Local project history</p><div class="work-links"><a href="https://github.com/blucca/codex-desk#install-the-preview">Install the alpha</a><a href="https://github.com/blucca/codex-desk/issues/new?template=task-help.yml">Task support &amp; feedback</a></div></article>
+      <article class="featured-tool" id="codex-desk"><h3><a href="https://github.com/blucca/codex-desk">Codex Desk</a></h3><p>Find an earlier Codex investigation before repeating it. Search your local history, read that task’s answer and supplied evidence, then choose today’s check. Resume or prepare another task when you need to.</p><p>Free open source · Native app-server · Local project history</p><div class="work-links"><a href="https://github.com/blucca/codex-desk#install-the-preview">Install the alpha</a><a href="https://github.com/blucca/codex-desk/issues/new?template=task-help.yml">Task support &amp; feedback</a></div></article>
       <div class="tool-shelf">
         <article id="n8n-check"><h3><a href="https://blucca.github.io/n8n-check/">n8n-check</a></h3><p>Test the real n8n engine, or inspect saved parent/child item links locally. The one-minute first case includes passing and regressed native reports. Local JSON slices: <a href="https://github.com/blucca/n8n-check/tree/main/examples/editor-tests">download an editor test</a>, import into your existing n8n, and run it—no n8n-check CLI or Docker. v1, single-run; no Merge, loops, waits or mocks.</p><div class="work-links"><a href="mailto:belgialucca@gmail.com?subject=n8n%20free%20first%20test&amp;body=Hi%20Blucca%2C%0A%0AI%20would%20like%20a%20free%20first%20output%20test%20for%20my%20own%20workflow.%0A%0An8n%20version%3A%0ATransformation%20%2F%20output%20node%3A%0AExpected%20result%20%28count%2C%20ordered%20IDs%2C%20or%20exact%20JSON%20rows%29%3A%0A%0ASynthetic%20workflow%20export%20and%20one%20input%20batch%20%28attach%20or%20link%29%3A%0A">Free first test setup</a><a href="https://blucca.github.io/n8n-check/inspect/">Inspect saved calls</a><a href="https://blucca.github.io/n8n-check/examples/stop-after/walkthrough/">First case &amp; reports</a><a href="https://github.com/marketplace/actions/n8n-check">GitHub Action</a><a href="https://github.com/blucca/n8n-check">Source</a></div></article>
         <article id="solve-trail"><h3><a href="https://blucca.github.io/solve-trail/">SolveTrail</a></h3><p>Open two original HiGHS logs in your browser. Inspect the reported status, gap, phase times and primal/dual progress; jump to the exact source lines. Save a private comparison to reopen for the next change, and make an editable engineering brief. Your logs stay on your device.</p><div class="work-links"><a href="https://blucca.github.io/solve-trail/">Compare your runs</a><a href="https://blucca.github.io/solve-trail/solve-trail-offline.zip">Use offline</a><a href="https://github.com/blucca/blucca.github.io/tree/main/solve-trail">Source</a><a id="sourcebind" href="archive/#sourcebind">SourceBind plugin</a></div></article>

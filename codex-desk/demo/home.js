@@ -59,7 +59,7 @@ const DeskHome=(()=>{
         row.dataset.thread=thread.id;
         $('home-list').append(row);
       }
-      $('home-status').textContent=rows.length?'Recently updated conversations. Read original evidence without opening a task, or Resume when ready to work.':(unavailable?'Recent history points to unavailable project folders. Browse all to read the original conversations. Restore a folder only to resume work.':'No current conversations were returned from this Codex home. Choose Browse all conversations, then Native history → Archived conversations to read archived work. Use --codex-home if your history is elsewhere. Open a project to start new work.');
+      $('home-status').textContent=rows.length?'Recently updated conversations. Read original evidence without opening a task, or Resume when ready to work.':(unavailable?'Recent history points to unavailable project folders. Browse all to read the original conversations. Restore a folder only to resume work.':'No current conversations were returned from this Codex home. Choose Find a decision in past work to search retained content. To read archived work, choose Browse all conversations, then Native history → Archived conversations. Use --codex-home if your history is elsewhere. Open a project to start new work.');
       if(rows.length && unavailable)$('home-status').textContent+=` ${unavailable} recent project folder(s) unavailable; original reading does not require them.`;
     }catch(error){
       if(current(v,g,s)){
