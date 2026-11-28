@@ -125,7 +125,17 @@ const DeskRecall=(()=>{
       job.status!=='running' && job.resumable?'Unread progress is saved. Choose Continue indexing to finish this pass.':
       job.older_available?'More native history exists beyond this pass. Choose Index next older conversations to continue explicitly.':
       job.has_more && job.status==='completed'?'This recent pass is bounded; the retained older continuation has reached the end.':''].filter(Boolean).join('\n');
-    if(job.error){el('recall-index-error').textContent=job.error;el('recall-index-error').hidden=false;}
+    const issues=[];
+    if(job.error)issues.push(job.error);
+    if(job.read_failure?.thread_id){
+      const failure=job.read_failure;
+      issues.push('Unread native conversation: '+failure.thread_id+'\n'+
+        (failure.error || 'The earlier failed read has no retained error message.')+
+        (job.status==='running'?'':job.resumable
+          ?'\nChoose Continue indexing to finish this pass, then Retry unread histories to read it again.'
+          :'\nChoose Retry unread histories to read it again.'));
+    }
+    el('recall-index-error').textContent=issues.join('\n\n');el('recall-index-error').hidden=issues.length===0;
     scanButtons();
   }
   function refreshAfterScan(){
