@@ -541,6 +541,9 @@ Native conversation: ${binding.thread_id || '(not attached)'}`;
       current:()=>({...scope(),open:el('').open,q:el('find-query').value,owner:modalVersion+':'+(options.navigationIdentity?.() || '')}),
       onState:drawLookup,onResults:acceptLookup,onReturn:(data,index)=>lookupReturn(index,el('').scrollTop),onError:failure=>error(failure.message),reviewMatch:reviewLookupMatch});
     el('find-form').onsubmit=event=>{event.preventDefault();return searchLookup();};
+    el('find-query').onkeydown=event=>{
+      if(event.key==='Enter' && !event.shiftKey && !event.isComposing){event.preventDefault();if(!el('find-search').disabled)el('find-form').requestSubmit(el('find-search'));}
+    };
     el('find-query').oninput=()=>{++listVersion;invalidateLookup();};
     el('find-previous').onclick=()=>searchLookup(Math.max(0,lookup.state().offset-30));
     el('find-next').onclick=()=>searchLookup(lookup.state().offset+30);

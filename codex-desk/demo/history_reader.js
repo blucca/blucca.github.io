@@ -1499,6 +1499,9 @@ Text characters ${hit.start+1}–${hit.end}`,'history-reader-identity'));
     el('next').onclick=()=>movePage(1);
     el('find-form').onsubmit=event=>{event.preventDefault();submitFind();};
     el('find-previous').onclick=()=>jumpFind(-1);el('find-next').onclick=()=>jumpFind(1);
+    el('find-query').onkeydown=event=>{
+      if(event.key==='Enter' && !event.shiftKey && !event.isComposing){event.preventDefault();if(!el('find-submit').disabled)el('find-form').requestSubmit(el('find-submit'));}
+    };
     el('find-query').oninput=()=>{
       const previousView=findMatches?.active?findMatches.passageView:captureView();resetFindMatches();
       ++findVersion;finding=false;findSubmitted=false;findGroups=[];findTotal=0;findCursor=-1;

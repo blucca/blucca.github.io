@@ -503,6 +503,9 @@ const DeskRecall=(()=>{
     const previous=el('recall-previous'),next=el('recall-next');
     if(previous)previous.onclick=()=>{if(resultPage && !previous.disabled)search(Math.max(0,resultPage.offset-resultPage.limit),true);};
     if(next)next.onclick=()=>{if(resultPage && !next.disabled)search(resultPage.offset+resultPage.limit,true);};
+    el('recall-query').onkeydown=event=>{
+      if(event.key==='Enter' && !event.shiftKey && !event.isComposing){event.preventDefault();if(!el('recall-search').disabled)el('recall-form').requestSubmit(el('recall-search'));}
+    };
     el('recall-query').oninput=invalidate;el('recall-project').onchange=invalidate;el('recall-archived').onchange=invalidate;
     if(el('recall-grouped'))el('recall-grouped').onchange=()=>{sourceScope=sourceOrigin=null;sourceControls();invalidate();};
     if(el('recall-source-back'))el('recall-source-back').onclick=returnGroups;
