@@ -136,6 +136,11 @@
     }
     throw Error('Choose the agreed readable native item projection.');
   }
+  function commandContext(item){
+    if(item?.type!=='commandExecution' || typeof item.cwd!=='string' || !item.cwd)return '';
+    const cwd=JSON.stringify(item.cwd).replace(/[\u0085\u2028\u2029]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+    return 'Command working directory: '+cwd;
+  }
   function sourceFacts(item){
     const facts=[];
     const actual=(key,label)=>{const value=item[key];if(typeof value==='string')facts.push(label+': '+value);
@@ -270,7 +275,7 @@
         let captured;try{captured=destination(options.destination());}catch(error){options.onError?.(error);return false;}
         finish('replaced');const ticket=++version;
         const source=copy(loaded),projection=options.textForItem || textForItem;
-        let span,facts;try{const exact=itemFor(source.thread,source.thread_id,source.turn_id,source.item_id),text=projection(exact.item);facts=sourceFacts(exact.item);
+        let span,facts,context;try{const exact=itemFor(source.thread,source.thread_id,source.turn_id,source.item_id),text=projection(exact.item);facts=sourceFacts(exact.item);context=commandContext(exact.item);
           if(source.start_utf16===undefined && source.end_utf16===undefined){source.start_utf16=0;source.end_utf16=text.length;}
           span=selectionSpan(text,source.start_utf16,source.end_utf16);if(source.expected_quote!==undefined && source.expected_quote!==span.quote)throw Error('The selection does not match the loaded original.');}catch(error){options.onError?.(error);return false;}
         const intent={ticket,destination:captured,callbacks,reference:null,loadedQuote:span.quote,sourceFacts:facts,note:'',pending:true,status:'loading',message:'Reading the source namespace. No draft has been changed.'};active=intent;paint();
@@ -279,6 +284,7 @@
           if(!valid(intent))return false;
           if(!sameDestination(captured,options.destination()))throw Error('The destination changed. Review the current draft before appending.');
           intent.reference=capture(source.thread,{...source,native_home:home(namespace?.home_namespace),textFor:projection});
+          intent.note=context;
           intent.status='review';intent.message='Review the exact excerpt and existing destination. Append saves locally; nothing is sent.';return true;
         }catch(error){if(valid(intent)){intent.status='failed';intent.message=error.message;}return false;}
         finally{if(active===intent){intent.pending=false;paint();}}
