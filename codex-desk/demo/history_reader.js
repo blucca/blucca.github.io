@@ -19,6 +19,7 @@
   let readingHome=null,readingStorage=null,readingRestoreEpoch=0,readingIntentEpoch=0,readingUnavailable=false,readingCharacterNotice=null;
   let readingEntry=null;
   let originalFrontier=null,frontierStorage=null;
+  let embeddedReferenceRead=null;
 
   let nativeIdCopy=null;
   function nativeIdCopyControls() {
@@ -195,7 +196,7 @@
       if(current(ticket) && readingEpoch===readingRestoreEpoch && findEpoch===findVersion)restoreView(view,ticket);});
   }
   function invalidate() {
-    saveOriginalReading();readingEntry=null;readingHome=null;readingUnavailable=false;readingCharacterNotice=null;++readingRestoreEpoch;resetOriginalFrontier();
+    saveOriginalReading();readingEntry=null;readingHome=null;readingUnavailable=false;readingCharacterNotice=null;++readingRestoreEpoch;resetOriginalFrontier();embeddedReferenceRead=null;
     ++version;++refreshVersion;refreshing=false;const callback=options?.onReturn;
     options=null;source=null;requested=null;rows=[];loading=false;targetIndex=-1;unavailableThread=null;taskReview=null;taskControls();resetNativeIdCopy();
     el('response').hidden=true;el('response').textContent='';el('original').hidden=true;el('saved-evidence').hidden=true;el('saved-evidence-quote').textContent='';
@@ -560,20 +561,29 @@ Text characters ${hit.start+1}–${hit.end}`,'history-reader-identity'));
       const read=node('button','Read referenced original · '+(saved.title || saved.item_id),'history-reader-read-reference');read.type='button';
       read.onclick=async()=>{
         if(!available(ticket) || !detail.isConnected)return;
-        read.disabled=true;status.textContent='Reading the captured evidence source…';
-        try{await readEmbeddedReference(saved,ticket);}
-        catch(error){if(current(ticket) && detail.isConnected)status.textContent=error.message;}
-        finally{if(current(ticket) && detail.isConnected)read.disabled=false;}
+        const intent={source,options,task:taskReview,mode:taskReview?.mode,find:findVersion,refresh:refreshVersion,
+          reading:readingIntentEpoch,restore:readingRestoreEpoch};embeddedReferenceRead=intent;
+        const owns=()=>embeddedReferenceRead===intent && current(ticket) && detail.isConnected;
+        const valid=()=>owns() && source===intent.source && options===intent.options && taskReview===intent.task && taskReview?.mode===intent.mode &&
+          findVersion===intent.find && refreshVersion===intent.refresh && readingIntentEpoch===intent.reading && readingRestoreEpoch===intent.restore;
+        const loadingMessage='Reading the captured evidence source…';read.disabled=true;status.textContent=loadingMessage;
+        try{await readEmbeddedReference(saved,valid);}
+        catch(error){if(valid())status.textContent=error.message;}
+        finally{
+          if(owns() && !valid() && status.textContent===loadingMessage)status.textContent='Reference read canceled. Your current original view is kept.';
+          if(embeddedReferenceRead===intent)embeddedReferenceRead=null;
+          if(current(ticket) && detail.isConnected)read.disabled=false;
+        }
       };
       actions.append(read);
     }
     detail.append(actions);
   }
-  async function readEmbeddedReference(reference,ticket){
+  async function readEmbeddedReference(reference,valid){
     const parentSource=source,parentRequested={...requested},parentOptions=options,view=captureView(),parentTask=taskReview;
     const search={query:el('find-query').value,submitted:findSubmitted,findQuery,groups:findGroups,total:findTotal,cursor:findCursor,page,matches:findMatches};
     const result=await api('/api/native/evidence-source?home='+encodeURIComponent(reference.native_home)+'&thread='+encodeURIComponent(reference.thread_id));
-    if(!current(ticket))return false;
+    if(!valid())return false;
     if(result?.home_namespace!==reference.native_home)throw Error('This evidence belongs to a different native home. The saved excerpt is kept.');
     if(result.thread?.id!==reference.thread_id || !Array.isArray(result.thread.turns))throw Error('The captured evidence source could not be read. The saved instruction is kept.');
     const resolution=root.DeskEvidencePreparation.resolve(reference,result.home_namespace,result.thread,textFor);
@@ -1047,7 +1057,7 @@ Text characters ${hit.start+1}–${hit.end}`,'history-reader-identity'));
   async function show(result,callbacks={}) {
     if(!api)throw new Error('Native history reader is not configured.');
     if(callbacks.valid && !callbacks.valid())return false;
-    saveOriginalReading();readingHome=null;readingUnavailable=false;readingCharacterNotice=null;++readingRestoreEpoch;resetOriginalFrontier();
+    saveOriginalReading();readingHome=null;readingUnavailable=false;readingCharacterNotice=null;++readingRestoreEpoch;resetOriginalFrontier();embeddedReferenceRead=null;
     ++version;++refreshVersion;refreshing=false;loading=false;source=null;rows=[];targetIndex=-1;taskReview=null;taskControls();refreshControls();resetNativeIdCopy();
     resetFind();
     requested={...result};options=callbacks;unavailableThread=null;el('response').hidden=true;el('response').textContent='';el('original').hidden=true;el('saved-evidence').hidden=true;el('saved-evidence-quote').textContent='';
