@@ -330,6 +330,12 @@
   function strongProjection(text) {return inlineProjection(text);}
   function linkProjection(text) {return inlineProjection(text,true);}
   function codeProjection(text) {return inlineProjection(text,false,true);}
+  function paragraphProjection(text) {
+    const prefix=text.startsWith('Codex\n')?'Codex\n':'',body=text.slice(prefix.length);
+    if(!/^[A-Za-z0-9]+(?: [A-Za-z0-9]+)*(?:\n[A-Za-z0-9]+(?: [A-Za-z0-9]+)*)+(?![\s\S])/.test(body))return null;
+    // Same-length soft-LF substitution, without crossing the reader prelude.
+    return {text:prefix+body.replace(/\n/g,' '),offset:position=>position};
+  }
   function* projectedOccurrences(mapped,needle,projection) {
     if(!mapped || !projection)return;
     for(const hit of occurrences(mapped,needle))yield {
@@ -356,10 +362,13 @@
       const labels=links?mapping(links.text):null;
       const code=itemType==='agentMessage' && !needle.includes('\x1b')?codeProjection(text):null;
       const identifiers=code?mapping(code.text):null;
+      const paragraph=itemType==='agentMessage' && !needle.includes('\x1b')?paragraphProjection(text):null;
+      const prose=paragraph?mapping(paragraph.text):null;
       const existing=unionOccurrences(occurrences(raw,needle),projectedOccurrences(styled,needle,projection));
       const emphasized=unionOccurrences(existing,projectedOccurrences(plain,needle,strong));
       const linked=unionOccurrences(emphasized,projectedOccurrences(labels,needle,links));
-      for(const hit of unionOccurrences(linked,projectedOccurrences(identifiers,needle,code)))values.push(hit.start,hit.end);
+      const coded=unionOccurrences(linked,projectedOccurrences(identifiers,needle,code));
+      for(const hit of unionOccurrences(coded,projectedOccurrences(prose,needle,paragraph)))values.push(hit.start,hit.end);
     }
     return new Spans(values);
   }
@@ -379,11 +388,15 @@
     const code=itemType==='agentMessage' && !needle.includes('\x1b')?codeProjection(text):null;
     const identifiers=code?await mappingAsync(code.text,valid):null;
     if(!valid() || (code && !identifiers))return null;
+    const paragraph=itemType==='agentMessage' && !needle.includes('\x1b')?paragraphProjection(text):null;
+    const prose=paragraph?await mappingAsync(paragraph.text,valid):null;
+    if(!valid() || (paragraph && !prose))return null;
     let since=clock(),count=0;
     const existing=unionOccurrences(occurrences(mapped,needle),projectedOccurrences(styled,needle,projection));
     const emphasized=unionOccurrences(existing,projectedOccurrences(plain,needle,strong));
     const linked=unionOccurrences(emphasized,projectedOccurrences(labels,needle,links));
-    for(const hit of unionOccurrences(linked,projectedOccurrences(identifiers,needle,code))) {
+    const coded=unionOccurrences(linked,projectedOccurrences(identifiers,needle,code));
+    for(const hit of unionOccurrences(coded,projectedOccurrences(prose,needle,paragraph))) {
       values.push(hit.start,hit.end);
       if(++count%4096===0 && clock()-since>=12){await pause();if(!valid())return null;since=clock();}
     }
