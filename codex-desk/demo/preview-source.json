@@ -1,6 +1,6 @@
 {
   "source": "blucca/codex-desk",
-  "runtime_version": "0.1.0a86",
+  "runtime_version": "0.1.0a87",
   "sample": true,
   "assets": [
     "activity.js",
