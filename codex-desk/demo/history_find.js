@@ -298,7 +298,7 @@
     for(const [begin,end,ticks] of inline) {
       let left=0,right=excluded.length;
       while(left<right){const mid=(left+right)>>>1;if(excluded[mid][0]<end)left=mid+1;else right=mid;}
-      if(ticks!==1 || !/^[A-Za-z][A-Za-z0-9_]*(?![\s\S])/.test(text.slice(begin+1,end-1)) ||
+      if(ticks!==1 || !/^(?:[A-Za-z][A-Za-z0-9_]*|[A-Za-z0-9]+(?: [A-Za-z0-9]+)+)(?![\s\S])/.test(text.slice(begin+1,end-1)) ||
           (begin && !/[ \t\r\n]/.test(text[begin-1])) || (end<text.length && !/[ \t\r\n]/.test(text[end])) ||
           (left && excluded[left-1][1]>begin))continue;
       deletions.push([begin,begin+1],[end-1,end]);
