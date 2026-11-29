@@ -1343,7 +1343,10 @@ DeskPreparation.configure({api,make,profileLabel,onSaved:preparationSaved,
   readEvidenceReference:(reference,callbacks)=>DeskEvidencePreparation.readReference(reference,callbacks),
   navigationIdentity:()=>JSON.stringify([selected,generation]),
   openConversation:async id=>{await open(id);return selected===id && !opening && !$('task').hidden;}});
-$('show-preparation').onclick=()=>DeskPreparation.show();
+$('show-preparation').onclick=()=>{
+  if(globalThis.DeskLinkedAgentView?.state?.()?.reading?.pending)globalThis.DeskLinkedAgentView.cancel();
+  return DeskPreparation.show();
+};
 DeskHome.configure({api,row:nativeRow,selected:()=>selected,generation:()=>generation,open,
   state:()=>state,opening:()=>opening,
   browse:()=>$('browse').click(),project:()=>$('new').click()});
