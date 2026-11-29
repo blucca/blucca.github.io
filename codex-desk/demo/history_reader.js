@@ -1298,14 +1298,17 @@ Text characters ${hit.start+1}–${hit.end}`,'history-reader-identity'));
   function instructionSearchForm(search,ticket) {
     const review=taskReview,form=node('form',undefined,'history-reader-instruction-search');form.setAttribute('role','search');
     const label=node('label','Jump to supplied user instruction');label.htmlFor='history-reader-instruction-query';
-    const field=node('input');field.id='history-reader-instruction-query';field.type='search';field.maxLength=200;field.value=search.query;
+    const field=node('textarea');field.id='history-reader-instruction-query';field.rows=2;field.maxLength=200;field.value=search.query;
     field.placeholder='A literal phrase from your supplied instruction';field.dataset.taskAction='instruction-query';
     field.setAttribute('aria-describedby','history-reader-instruction-search-info');
-    const info=node('p','Search only supplied user-message text in this loaded original. Case and Unicode forms are normalized; punctuation is literal.','muted');
+    const info=node('p','Search only supplied user-message text in this loaded original. Case and Unicode forms are normalized; punctuation is literal. Enter searches; Shift+Enter adds a line.','muted');
     info.id='history-reader-instruction-search-info';
     const submit=node('button','Find instructions');submit.type='submit';submit.dataset.taskAction='instruction-search';
     const inputs=node('div',undefined,'history-reader-find-input');inputs.append(field,submit);form.append(label,inputs,info);
     field.oninput=()=>{if(taskReview===review && current(ticket)){search.query=field.value;search.notice='Query changed. Choose Find instructions to search this original.';}};
+    field.onkeydown=event=>{
+      if(event.key==='Enter' && !event.shiftKey && !event.isComposing){event.preventDefault();if(taskReview===review && current(ticket))form.requestSubmit(submit);}
+    };
     form.onsubmit=event=>{event.preventDefault();if(taskReview===review && current(ticket))submitInstructionSearch();};
     return form;
   }
