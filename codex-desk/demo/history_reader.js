@@ -416,6 +416,12 @@ Text characters ${hit.start+1}–${hit.end}`,'history-reader-identity'));
     if(start>=0 && end>start)container.append(document.createTextNode(text.slice(0,start)),node('mark',text.slice(start,end)),document.createTextNode(text.slice(end)));
     else container.textContent=text;
   }
+  function commandWorkingDirectory(item) {
+    if(item?.type!=='commandExecution')return '';
+    const cwd=typeof item.cwd==='string' && item.cwd
+      ? JSON.stringify(item.cwd).replace(/[\u0085\u2028\u2029]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0')) : 'unreported';
+    return 'Command working directory: '+cwd;
+  }
   function copyControls(detail,row,text,ticket) {
     if(!visibleTypes.has(row.item.type))return;
     const actions=node('div',undefined,'history-reader-evidence-controls');
@@ -429,7 +435,8 @@ Text characters ${hit.start+1}–${hit.end}`,'history-reader-identity'));
     const copyButtons=[copyText,copySource,...(artifact?[artifact]:[])];
     let copyRequest=null;
     const title=(str(source.name)||str(source.title)||str(source.preview)||'Original Codex conversation').slice(0,240);
-    const reference=`Conversation: ${title}\nThread: ${str(source.id)}\nTurn: ${str(row.turn.id)||'unreported'}\nItem: ${str(row.item.id)||'unreported'}\nProject folder: ${str(source.cwd)||'unreported'}`;
+    const workingDirectory=commandWorkingDirectory(row.item);
+    const reference=`Conversation: ${title}\nThread: ${str(source.id)}\nTurn: ${str(row.turn.id)||'unreported'}\nItem: ${str(row.item.id)||'unreported'}\nProject folder: ${str(source.cwd)||'unreported'}${workingDirectory?'\n'+workingDirectory:''}`;
     async function copy(value,label) {
       if(copyRequest || !available(ticket) || !detail.isConnected)return;
       const request={};copyRequest=request;
@@ -511,7 +518,7 @@ Text characters ${hit.start+1}–${hit.end}`,'history-reader-identity'));
                 start_utf16:selection.start,end_utf16:selection.end,expected_quote:selection.text,textFor});
               const block=root.DeskEvidencePreparation.format(reference);
               if(!valid())throw Error('Copy cancelled.');
-              return block;
+              return workingDirectory?workingDirectory+'\n\n'+block:block;
             };
             if(deferred){
               // Reserve the native clipboard write inside this genuine gesture;
@@ -646,7 +653,10 @@ Text characters ${hit.start+1}–${hit.end}`,'history-reader-identity'));
       else findControls();
     }
     earlier.onclick=()=>moveText(start-TEXT_CHARS);later.onclick=()=>moveText(start+TEXT_CHARS);
-    windowText(start);detail.append(summary,identity,range,pre,controls);
+    windowText(start);detail.append(summary,identity);
+    const workingDirectory=commandWorkingDirectory(item);
+    if(workingDirectory)detail.append(node('p',workingDirectory,'history-reader-identity history-reader-command-cwd'));
+    detail.append(range,pre,controls);
     detail.open=saved?.open ?? (matched || ['userMessage','agentMessage','plan'].includes(item.type));
     if(saved){pre.scrollTop=saved.scroll;pre.scrollLeft=saved.left || 0;}
     copyControls(detail,row,text,ticket);

@@ -381,7 +381,10 @@ const DeskRecall=(()=>{
       (['INPUT','TEXTAREA'].includes(node.tagName)?node.value:node.textContent).includes(result.match_text);
     if(['activity','native-activity'].includes(result.kind)){
       const node=options.itemNode(result.item_id), turn=options.itemTurn(result.item_id);
-      if(!node?.isConnected || node.hidden || !matches(node) || (result.kind==='native-activity'?turn!==result.turn_id:(result.turn_id && turn && turn!==result.turn_id)))return null;
+      if(!node?.isConnected || node.hidden || (result.kind==='native-activity'?turn!==result.turn_id:(result.turn_id && turn && turn!==result.turn_id)))return null;
+      const source=globalThis.DeskActivity?.sourceText?.(node);
+      if(!matches(node) && !(typeof result.match_text==='string' && result.match_text &&
+        typeof source==='string' && source.includes(result.match_text)))return null;
       return node;
     }
     if(result.kind==='draft')return el('task').hidden || !matches(el('prompt'))?null:el('prompt');

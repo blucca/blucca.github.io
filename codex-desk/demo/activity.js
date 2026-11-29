@@ -286,6 +286,10 @@
       if(['tool', 'collaboration', 'plan'].includes(mode)) {reader.body.scrollTop = top;reader.body.scrollLeft = left;}
     }
   }
+  function sourceText(node) {
+    const value=readers.get(node)?.text;
+    return typeof value==='string'?value:null;
+  }
   function reading() {
     const inPlan = node => {
       const element = node?.nodeType === 3 ? node.parentElement : node;
@@ -309,5 +313,5 @@
     reader.body.scrollTop=view.scroll_top || 0;reader.body.scrollLeft=view.scroll_left || 0;
     return true;
   }
-  root.DeskActivity = {render, reading, capture, restore};
+  root.DeskActivity = {render, reading, capture, restore, sourceText};
 })(typeof globalThis === 'undefined' ? this : globalThis);
