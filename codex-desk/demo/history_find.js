@@ -156,15 +156,14 @@
     }
     return {text:parts.join(''),offset};
   }
-  function strongProjection(text) {
-    if(!text.includes('**'))return null;
-    const merge=spans=>{const result=[];
+  const mergeMarkupSpans=spans=>{const result=[];
       for(const span of spans.sort((a,b)=>a[0]-b[0] || a[1]-b[1])){
         const previous=result.at(-1);
         if(previous && span[0]<=previous[1])previous[1]=Math.max(previous[1],span[1]);
         else result.push([...span]);
       }return result;
     };
+  function protectedMarkup(text) {
     let blocked=[],fence=null,base=0;
     for(const line of text.match(/[^\n]*(?:\n|$)/g) || []){
       let body=line,container;
@@ -194,7 +193,7 @@
       if(following.has(index)){const end=following.get(index);blocked.push([token.index,ticks[end].index+ticks[end][0].length]);index=end+1;}
       else{const end=text.indexOf('\n',token.index+token[0].length);blocked.push([token.index,end<0?text.length:end]);++index;}
     }
-    blocked=merge(blocked);
+    blocked=mergeMarkupSpans(blocked);
     const voidTags=new Set(['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr']);
     const html=[];let htmlUntil=0;
     for(const token of text.matchAll(/<!--|<!|<\?|<\/?[A-Za-z][\w:-]*(?=[\s/>])/g)){
@@ -228,7 +227,10 @@
       }
       html.push([token.index,end]);htmlUntil=end;
     }
-    blocked=merge([...blocked,...html]);
+    blocked=mergeMarkupSpans([...blocked,...html]);
+    return {blocked,inside};
+  }
+  function strongDeletions(text,inside) {
     const deletions=[],word=char=>/[\p{L}\p{N}_]/u.test(char);
     for(const token of text.matchAll(/(?<![\\*])\*\*([^*`<>\\\r\n]+?)\*\*(?!\*)/g)){
       const left=token.index,right=left+token[0].length,payload=token[1];
@@ -237,11 +239,62 @@
       if(inside(left) || payload.trim()!==payload || (left && word(before)) || (right<text.length && word(after)))continue;
       deletions.push([left,left+2],[right-2,right]);
     }
+    return deletions;
+  }
+  function balancedInlineEnd(text,start,opening,closing) {
+    let depth=1,at=start+1;
+    while(at<text.length && text[at]!=='\n') {
+      const char=text[at];
+      if(char==='\\'){at+=2;continue;}
+      if(char===opening)++depth;
+      else if(char===closing && --depth===0)return at+1;
+      ++at;
+    }
+    return null;
+  }
+  function* linkCandidates(text,blocked) {
+    const scannerBlocks=mergeMarkupSpans([...blocked,...Array.from(text.matchAll(/\x1b\[[0-9;]*m/g),token=>[token.index,token.index+token[0].length])]);
+    let cursor=0,begin;
+    while((begin=text.indexOf('[',cursor))>=0) {
+      let left=0,right=scannerBlocks.length;
+      while(left<right){const mid=(left+right)>>>1;if(scannerBlocks[mid][0]<=begin)left=mid+1;else right=mid;}
+      if(left && begin<scannerBlocks[left-1][1]){cursor=scannerBlocks[left-1][1];continue;}
+      const labelEnd=balancedInlineEnd(text,begin,'[',']');
+      const end=labelEnd!==null && text[labelEnd]==='('?balancedInlineEnd(text,labelEnd,'(',')'):labelEnd;
+      if(end===null){const newline=text.indexOf('\n',begin);cursor=newline<0?text.length:newline+1;continue;}
+      cursor=end;
+      if(labelEnd!==null && end!==labelEnd)yield [begin,end];
+    }
+  }
+  function linkDeletions(text,blocked) {
+    const deletions=[];
+    const pattern=/^\[([^\[\]\\`*_~<>&\x00-\x1f\x7f-\x9f\ufeff]{1,512})\]\(([Hh][Tt][Tt][Pp][Ss]:\/\/([A-Za-z0-9.-]{1,253})(?::([0-9]{1,5}))?(?:[/?#][^\s\\()\[\]<>`"'\x00-\x1f\x7f-\x9f\ufeff]{0,2048})?)\)$/u;
+    const hostLabel=/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/;
+    for(const [begin,end] of linkCandidates(text,blocked)) {
+      if(begin && /[\\!\[]/.test(text[begin-1]))continue;
+      const token=pattern.exec(text.slice(begin,end));
+      if(!token)continue;
+      const label=token[1],destination=token[2],host=token[3],port=token[4];
+      let left=0,right=blocked.length;
+      while(left<right){const mid=(left+right)>>>1;if(blocked[mid][0]<end)left=mid+1;else right=mid;}
+      if((left && blocked[left-1][1]>begin) || label.trim()!==label || Array.from(destination).length>2048 || host.endsWith('.') || !/^[A-Za-z]/.test(host.split('.').at(-1)) ||
+          host.split('.').some(part=>!hostLabel.test(part)) || (port!==undefined && Number(port)>65535))continue;
+      const labelEnd=begin+1+label.length;
+      deletions.push([begin,begin+1],[labelEnd,end]);
+    }
+    return deletions;
+  }
+  function inlineProjection(text,links=false) {
+    if(links?!text.includes(']('):!text.includes('**'))return null;
+    const {blocked,inside}=protectedMarkup(text);
+    const deletions=links?linkDeletions(text,blocked):[];
+    if(links && !deletions.length)return null;
+    for(const deletion of strongDeletions(text,inside))deletions.push(deletion);
     if(!deletions.length)return null;
     // Compose supported SGR removal before normalization, in raw coordinates.
     for(const token of text.matchAll(/\x1b\[[0-9;]*m/g))deletions.push([token.index,token.index+token[0].length]);
     const parts=[],positions=[],removed=[];let start=0,size=0,total=0;
-    for(const [begin,end] of merge(deletions)){const part=text.slice(start,begin);parts.push(part);size+=part.length;
+    for(const [begin,end] of mergeMarkupSpans(deletions)){const part=text.slice(start,begin);parts.push(part);size+=part.length;
       total+=end-begin;positions.push(size);removed.push(total);start=end;}
     parts.push(text.slice(start));
     const offset=(position,end=false)=>{let left=0,right=positions.length;
@@ -251,6 +304,8 @@
     };
     return {text:parts.join(''),offset};
   }
+  function strongProjection(text) {return inlineProjection(text);}
+  function linkProjection(text) {return inlineProjection(text,true);}
   function* projectedOccurrences(mapped,needle,projection) {
     if(!mapped || !projection)return;
     for(const hit of occurrences(mapped,needle))yield {
@@ -273,8 +328,11 @@
       const styled=projection?mapping(projection.text):null;
       const strong=itemType==='agentMessage' && !needle.includes('\x1b')?strongProjection(text):null;
       const plain=strong?mapping(strong.text):null;
+      const links=itemType==='agentMessage' && !needle.includes('\x1b')?linkProjection(text):null;
+      const labels=links?mapping(links.text):null;
       const existing=unionOccurrences(occurrences(raw,needle),projectedOccurrences(styled,needle,projection));
-      for(const hit of unionOccurrences(existing,projectedOccurrences(plain,needle,strong)))values.push(hit.start,hit.end);
+      const emphasized=unionOccurrences(existing,projectedOccurrences(plain,needle,strong));
+      for(const hit of unionOccurrences(emphasized,projectedOccurrences(labels,needle,links)))values.push(hit.start,hit.end);
     }
     return new Spans(values);
   }
@@ -288,9 +346,13 @@
     const strong=itemType==='agentMessage' && !needle.includes('\x1b')?strongProjection(text):null;
     const plain=strong?await mappingAsync(strong.text,valid):null;
     if(!valid() || (strong && !plain))return null;
+    const links=itemType==='agentMessage' && !needle.includes('\x1b')?linkProjection(text):null;
+    const labels=links?await mappingAsync(links.text,valid):null;
+    if(!valid() || (links && !labels))return null;
     let since=clock(),count=0;
     const existing=unionOccurrences(occurrences(mapped,needle),projectedOccurrences(styled,needle,projection));
-    for(const hit of unionOccurrences(existing,projectedOccurrences(plain,needle,strong))) {
+    const emphasized=unionOccurrences(existing,projectedOccurrences(plain,needle,strong));
+    for(const hit of unionOccurrences(emphasized,projectedOccurrences(labels,needle,links))) {
       values.push(hit.start,hit.end);
       if(++count%4096===0 && clock()-since>=12){await pause();if(!valid())return null;since=clock();}
     }
