@@ -156,6 +156,101 @@
     }
     return {text:parts.join(''),offset};
   }
+  function strongProjection(text) {
+    if(!text.includes('**'))return null;
+    const merge=spans=>{const result=[];
+      for(const span of spans.sort((a,b)=>a[0]-b[0] || a[1]-b[1])){
+        const previous=result.at(-1);
+        if(previous && span[0]<=previous[1])previous[1]=Math.max(previous[1],span[1]);
+        else result.push([...span]);
+      }return result;
+    };
+    let blocked=[],fence=null,base=0;
+    for(const line of text.match(/[^\n]*(?:\n|$)/g) || []){
+      let body=line,container;
+      while((container=/^ {0,3}(?:>[ \t]?|(?:[-+*]|[0-9]+[.)])[ \t])/.exec(body)))body=body.slice(container[0].length);
+      const token=/^[ \t]*(`{3,}|~{3,})([^\r\n]*)/.exec(body);
+      if(fence!==null){
+        blocked.push([base,base+line.length]);
+        if(token && token[1][0]===fence[0] && token[1].length>=fence.length && !token[2].trim())fence=null;
+      }else if(token){blocked.push([base,base+line.length]);fence=token[1];}
+      else{
+        let indent=0;
+        for(const char of body){if(char===' ')++indent;else if(char==='\t')indent+=4-indent%4;else break;}
+        if(indent>=4)blocked.push([base,base+line.length]);
+      }
+      base+=line.length;
+    }
+    const inside=position=>{let left=0,right=blocked.length;
+      while(left<right){const mid=(left+right)>>>1;if(blocked[mid][0]<=position)left=mid+1;else right=mid;}
+      return left>0 && position<blocked[left-1][1];
+    };
+    // Equal backtick runs can span lines; unfinished runs keep their line literal.
+    const ticks=Array.from(text.matchAll(/`+/g)).filter(token=>!inside(token.index));
+    const following=new Map(),latest=new Map();
+    for(let index=ticks.length-1;index>=0;--index){const size=ticks[index][0].length;
+      if(latest.has(size))following.set(index,latest.get(size));latest.set(size,index);}
+    for(let index=0;index<ticks.length;){const token=ticks[index];
+      if(following.has(index)){const end=following.get(index);blocked.push([token.index,ticks[end].index+ticks[end][0].length]);index=end+1;}
+      else{const end=text.indexOf('\n',token.index+token[0].length);blocked.push([token.index,end<0?text.length:end]);++index;}
+    }
+    blocked=merge(blocked);
+    const voidTags=new Set(['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr']);
+    const html=[];let htmlUntil=0;
+    for(const token of text.matchAll(/<!--|<!|<\?|<\/?[A-Za-z][\w:-]*(?=[\s/>])/g)){
+      if(token.index<htmlUntil || inside(token.index))continue;
+      const marker=token[0];let end=token.index+marker.length;
+      if(marker==='<!--'){const close=text.indexOf('-->',end);end=close<0?text.length:close+3;}
+      else{
+        let quote=null;
+        while(end<text.length){const char=text[end];
+          if(quote){if(char===quote)quote=null;}
+          else if(char==='"' || char==="'")quote=char;
+          else if(char==='>'){++end;break;}
+          ++end;
+        }
+        if(/^<[A-Za-z]/.test(marker)){
+          const name=marker.slice(1).toLowerCase();
+          if(!voidTags.has(name) && text.slice(end-2,end)!=='/>'){
+            const close=new RegExp('<\\/?'+name+'(?=[\\s/>])[^>]*>','gi');close.lastIndex=end;
+            let depth=1,tag,finished=false;
+            while((tag=close.exec(text))){depth+=tag[0].startsWith('</')?-1:tag[0].endsWith('/>')?0:1;
+              if(depth===0){end=close.lastIndex;finished=true;break;}}
+            if(!finished)end=text.length;
+          }
+        }
+      }
+      let prefix=text.slice(text.lastIndexOf('\n',token.index-1)+1,token.index),container;
+      while((container=/^ {0,3}(?:>[ \t]?|(?:[-+*]|[0-9]+[.)])[ \t])/.exec(prefix)))prefix=prefix.slice(container[0].length);
+      if(!prefix.trim()){
+        const blank=/\n[ \t\r]*\n/.exec(text.slice(token.index));
+        end=Math.max(end,blank?token.index+blank.index+blank[0].length:text.length);
+      }
+      html.push([token.index,end]);htmlUntil=end;
+    }
+    blocked=merge([...blocked,...html]);
+    const deletions=[],word=char=>/[\p{L}\p{N}_]/u.test(char);
+    for(const token of text.matchAll(/(?<![\\*])\*\*([^*`<>\\\r\n]+?)\*\*(?!\*)/g)){
+      const left=token.index,right=left+token[0].length,payload=token[1];
+      const before=left?Array.from(text.slice(Math.max(0,left-2),left)).at(-1):'';
+      const after=right<text.length?String.fromCodePoint(text.codePointAt(right)):'';
+      if(inside(left) || payload.trim()!==payload || (left && word(before)) || (right<text.length && word(after)))continue;
+      deletions.push([left,left+2],[right-2,right]);
+    }
+    if(!deletions.length)return null;
+    // Compose supported SGR removal before normalization, in raw coordinates.
+    for(const token of text.matchAll(/\x1b\[[0-9;]*m/g))deletions.push([token.index,token.index+token[0].length]);
+    const parts=[],positions=[],removed=[];let start=0,size=0,total=0;
+    for(const [begin,end] of merge(deletions)){const part=text.slice(start,begin);parts.push(part);size+=part.length;
+      total+=end-begin;positions.push(size);removed.push(total);start=end;}
+    parts.push(text.slice(start));
+    const offset=(position,end=false)=>{let left=0,right=positions.length;
+      while(left<right){const mid=(left+right)>>>1;
+        if(positions[mid]<position || (!end && positions[mid]===position))left=mid+1;else right=mid;}
+      return position+(left?removed[left-1]:0);
+    };
+    return {text:parts.join(''),offset};
+  }
   function* projectedOccurrences(mapped,needle,projection) {
     if(!mapped || !projection)return;
     for(const hit of occurrences(mapped,needle))yield {
@@ -171,24 +266,31 @@
       if(useFirst)first=raw.next();else second=styled.next();
     }
   }
-  function spans(text,query) {
+  function spans(text,query,itemType=null) {
     const needle=normalize(query),values=new Numbers(2);
     if(needle) {
       const raw=mapping(text),projection=needle.includes('\x1b')?null:sgrProjection(text);
       const styled=projection?mapping(projection.text):null;
-      for(const hit of unionOccurrences(occurrences(raw,needle),projectedOccurrences(styled,needle,projection)))values.push(hit.start,hit.end);
+      const strong=itemType==='agentMessage' && !needle.includes('\x1b')?strongProjection(text):null;
+      const plain=strong?mapping(strong.text):null;
+      const existing=unionOccurrences(occurrences(raw,needle),projectedOccurrences(styled,needle,projection));
+      for(const hit of unionOccurrences(existing,projectedOccurrences(plain,needle,strong)))values.push(hit.start,hit.end);
     }
     return new Spans(values);
   }
-  async function spansAsync(text,query,valid=()=>true) {
+  async function spansAsync(text,query,valid=()=>true,itemType=null) {
     const needle=normalize(query),values=new Numbers(2);
     if(!needle)return new Spans(values);
     const mapped=await mappingAsync(text,valid);if(!mapped)return null;
     const projection=needle.includes('\x1b')?null:sgrProjection(text);
     const styled=projection?await mappingAsync(projection.text,valid):null;
     if(!valid() || (projection && !styled))return null;
+    const strong=itemType==='agentMessage' && !needle.includes('\x1b')?strongProjection(text):null;
+    const plain=strong?await mappingAsync(strong.text,valid):null;
+    if(!valid() || (strong && !plain))return null;
     let since=clock(),count=0;
-    for(const hit of unionOccurrences(occurrences(mapped,needle),projectedOccurrences(styled,needle,projection))) {
+    const existing=unionOccurrences(occurrences(mapped,needle),projectedOccurrences(styled,needle,projection));
+    for(const hit of unionOccurrences(existing,projectedOccurrences(plain,needle,strong))) {
       values.push(hit.start,hit.end);
       if(++count%4096===0 && clock()-since>=12){await pause();if(!valid())return null;since=clock();}
     }

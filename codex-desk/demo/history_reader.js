@@ -392,7 +392,7 @@ Text characters ${hit.start+1}–${hit.end}`,'history-reader-identity'));
         if(!valid())return;
         const item=rows[index].item;
         if(!eligible(rows[index]))continue;
-        const spans=await root.DeskHistoryFind.spansAsync(textFor(item),query,valid);
+        const spans=await root.DeskHistoryFind.spansAsync(textFor(item),query,valid,item.type);
         if(!valid() || spans===null)return;
         if(spans.length){groups.push({index,spans,first:total});total+=spans.length;}
         if(index%40===39){await new Promise(resolve=>setTimeout(resolve,0));if(!valid())return;}
@@ -875,7 +875,7 @@ Text characters ${hit.start+1}–${hit.end}`,'history-reader-identity'));
       for(let index=0;index<rows.length;index++){
         if(!valid())return;
         const item=rows[index].item;if(!eligible(rows[index]))continue;
-        const spans=await root.DeskHistoryFind.spansAsync(textFor(item),query,valid);
+        const spans=await root.DeskHistoryFind.spansAsync(textFor(item),query,valid,item.type);
         if(!valid() || spans===null)return;
         if(spans.length){groups.push({index,spans,first:total});total+=spans.length;}
         if(index%40===39){await new Promise(resolve=>setTimeout(resolve,0));if(!valid())return;}
